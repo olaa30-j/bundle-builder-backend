@@ -258,6 +258,7 @@ const parseProductInput = (
   };
 };
 
+// ///////////////////////// Create New Product ///////////////////////////// //
 export const createProduct = async (
   body: Record<string, unknown>,
   files: Express.Multer.File[]
@@ -401,4 +402,14 @@ export const createProduct = async (
 
     throw error;
   }
+};
+
+// ///////////////////////// Get All Products ///////////////////////////// //
+// products sorted by createdAt in descending order (newest first)
+export const getProducts = async () => {
+  const products = await ProductModel.find()
+    .sort({ createdAt: -1 })
+    .lean();
+
+  return products;
 };

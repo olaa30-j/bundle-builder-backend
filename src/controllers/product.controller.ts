@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { createProduct } from "../services/product.service.js";
+
+import {
+  createProduct,
+  getProducts,
+} from "../services/product.service.js";
 
 export const createProductController = async (
   req: Request,
@@ -16,5 +20,18 @@ export const createProductController = async (
     success: true,
     message: "Product created successfully",
     data: product,
+  });
+};
+
+export const getProductsController = async (
+  _req: Request,
+  res: Response
+): Promise<void> => {
+  const products = await getProducts();
+
+  res.status(200).json({
+    success: true,
+    results: products.length,
+    data: products,
   });
 };
