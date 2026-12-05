@@ -1,8 +1,10 @@
+
 import express from "express";
 import cors from "cors";
 
 import productRoutes from "./routes/product.routes.js";
 import errorHandler from "./middlewares/error.middleware.js";
+import connectDB from "./config/database.js";
 
 const app = express();
 
@@ -20,6 +22,16 @@ app.get("/api/health", (_req, res) => {
     success: true,
     message: "Backend is running successfully",
   });
+});
+
+// Ensure database connection before accessing products
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Product Routes

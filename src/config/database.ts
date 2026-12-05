@@ -1,22 +1,27 @@
 import mongoose from "mongoose";
 
+let connectionPromise: Promise<typeof mongoose> | null = null;
+
 const connectDB = async (): Promise<void> => {
-  try {
-    const connection = await mongoose.connect(
-      process.env.MONGODB_URI as string
-    );
+  const mongoURI = process.env.MONGODB_URI;
 
-    console.log(
-      `MongoDB connected: ${connection.connection.host}`
-    );
-  } catch (error) {
-    console.error(
-      "MongoDB connection failed:",
-      error
-    );
-
-    throw error;
+  // avoid reconnection if already connected
+  if (!mongoURI) {
+    throw new Error("MONGODB_URI is not defined");
   }
+
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose.connect(mongoURI).catch((error) => {
+      connectionPromise = null;
+      throw error;
+    });
+  }
+
+  await connectionPromise;
 };
 
 export default connectDB;
