@@ -1,27 +1,40 @@
 import mongoose from "mongoose";
 
-let connectionPromise: Promise<typeof mongoose> | null = null;
+const MONGODB_URI = process.env.MONGODB_URI;
 
-const connectDB = async (): Promise<void> => {
-  const mongoURI = process.env.MONGODB_URI;
+if (!MONGODB_URI) {
+  throw new Error("Please define the MONGODB_URI environment variable");
+}
 
-  // avoid reconnection if already connected
-  if (!mongoURI) {
-    throw new Error("MONGODB_URI is not defined");
+let cached = (global as any).mongoose;
+
+if (!cached) {
+  cached = (global as any).mongoose = { conn: null, promise: null };
+}
+
+async function connectDB() {
+  // Reuse an existing connection
+  if (cached.conn) {
+    return cached.conn;
   }
 
-  if (mongoose.connection.readyState === 1) {
-    return;
+  // Start a new connection only if one isn't already in progress
+  if (!cached.promise) {
+    const opts = {
+      bufferCommands: false, 
+    };
+
+    cached.promise = mongoose.connect(MONGODB_URI!, opts).then((m) => m);
   }
 
-  if (!connectionPromise) {
-    connectionPromise = mongoose.connect(mongoURI).catch((error) => {
-      connectionPromise = null;
-      throw error;
-    });
+  try {
+    cached.conn = await cached.promise;
+  } catch (e) {
+    cached.promise = null; 
+    throw e;
   }
 
-  await connectionPromise;
-};
+  return cached.conn;
+}
 
 export default connectDB;
