@@ -14,6 +14,7 @@ app.use(
 
 app.use(express.json());
 
+// Health Check
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     success: true,
@@ -21,8 +22,10 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+// Product Routes
 app.use("/api/products", productRoutes);
 
+// 404 Handler
 app.use((_req, res) => {
   res.status(404).json({
     success: false,
@@ -30,6 +33,7 @@ app.use((_req, res) => {
   });
 });
 
+// Global Error Handler
 app.use(errorHandler);
 
 export default app;
