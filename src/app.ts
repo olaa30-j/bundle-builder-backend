@@ -1,0 +1,25 @@
+
+import express from "express";
+import cors from "cors";
+
+const app = express();
+
+// CORS configuration
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  })
+);
+
+// Parse JSON request bodies
+app.use(express.json());
+
+// Health check endpoint
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Backend is running successfully",
+  });
+});
+
+export default app;
